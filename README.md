@@ -90,6 +90,28 @@ Desenvolver um sistema em **Go** que receba um **CEP**, identifique a **cidade**
 
 ---
 
+## Implementação (este repositório)
+
+- **Estrutura de pastas:** `cmd/server` (entrada), `internal/config`, `internal/httpapi` (rotas e handlers), `internal/cep` (validação e ViaCEP), `internal/weather` (WeatherAPI), `internal/temperature` (conversões).
+- **API HTTP:** `GET /weather?cep=XXXXXXXX` — o CEP deve resultar em **8 dígitos** após normalização; são aceitos apenas dígitos e hífen (ex.: `01310-100`).
+- **Health check:** `GET /healthz` responde `200` e corpo `ok`.
+- **Variáveis de ambiente:** `WEATHER_API_KEY` (obrigatória — [WeatherAPI](https://www.weatherapi.com/)); `PORT` opcional (padrão **8080**, como no Cloud Run).
+
+### Rodar localmente (sem Docker)
+
+```bash
+export WEATHER_API_KEY=sua_chave_weatherapi
+go run ./cmd/server
+```
+
+Exemplo:
+
+```bash
+curl -s "http://localhost:8080/weather?cep=01310100"
+```
+
+---
+
 ## URL da aplicação (Cloud Run)
 
 > **Preencha após o deploy:**
@@ -138,4 +160,4 @@ make test
 
 > **Preencha com o link do GitHub:**
 
-`https://github.com/SEU_USUARIO/SEU_REPOSITORIO`
+`https://github.com/luizffdemoraes/deploy-cloud-run`
