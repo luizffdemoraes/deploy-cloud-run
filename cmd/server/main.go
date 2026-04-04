@@ -27,10 +27,13 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /weather", h.Weather)
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+	health := func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
-	})
+	}
+	mux.HandleFunc("GET /healthz", health)
+	// Alias: em alguns ambientes (ex.: URL pública do Cloud Run) o path /healthz pode ser tratado na borda; /health segue até o container.
+	mux.HandleFunc("GET /health", health)
 
 	addr := ":" + cfg.Port
 	srv := &http.Server{

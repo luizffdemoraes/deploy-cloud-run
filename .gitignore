@@ -1,0 +1,9 @@
+# Segredos e ambiente local — não enviar ao GitHub (nunca fazer git add de chaves reais)
+.env
+.env.*
+!.env.example
+*.local
+
+# Binários Go
+/server
+*.exe
