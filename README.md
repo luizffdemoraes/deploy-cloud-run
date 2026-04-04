@@ -13,9 +13,10 @@ Sistema em **Go** que recebe um **CEP**, obtém a **cidade** (ViaCEP) e retorna 
 5. [Executar localmente](#executar-localmente)  
 6. [Testes](#testes)  
 7. [Deploy no Google Cloud Run](#deploy-no-google-cloud-run)  
-8. [URL da aplicação (produção)](#url-da-aplicação-produção)  
-9. [Postman (collection)](#postman-collection)  
-10. [Repositório GitHub](#repositório-github)  
+8. [Remover recursos (destroy)](#remover-recursos-destroy)  
+9. [URL da aplicação (produção)](#url-da-aplicação-produção)  
+10. [Postman (collection)](#postman-collection)  
+11. [Repositório GitHub](#repositório-github)  
 
 ---
 
@@ -105,6 +106,7 @@ Corpo texto: `can not find zipcode`.
 | `internal/temperature` | Conversões |
 | `Dockerfile` | Imagem de produção |
 | `scripts/deploy-cloud-run.sh` | Deploy no Cloud Run via `gcloud` |
+| `scripts/destroy-cloud-run.sh` | Remove o serviço Cloud Run (destroy) |
 | `collection/` | Collection e environments Postman |
 
 **Variáveis de ambiente:** `WEATHER_API_KEY` (obrigatória em runtime); `PORT` opcional (padrão **8080**).
@@ -235,6 +237,59 @@ gcloud run services update cep-clima \
   --region southamerica-east1 \
   --set-env-vars "WEATHER_API_KEY=${WEATHER_API_KEY}"
 ```
+
+### Remover recursos (destroy)
+
+Remove o **serviço Cloud Run** (a URL pública deixa de responder). **Não** exige `WEATHER_API_KEY`.
+
+**Script (recomendado)** — mesmos padrões de projeto, região e nome do que em `deploy-cloud-run.sh`:
+
+```bash
+./scripts/destroy-cloud-run.sh
+```
+
+Por padrão o `gcloud` pede confirmação. Para executar **sem** prompt interativo:
+
+```bash
+./scripts/destroy-cloud-run.sh --quiet
+```
+
+Sobrescrever projeto, região ou nome do serviço:
+
+```bash
+export GCP_PROJECT_ID=seu-project-id
+export GCP_REGION=southamerica-east1
+export CLOUD_RUN_SERVICE=cep-clima
+./scripts/destroy-cloud-run.sh --quiet
+```
+
+**Comando equivalente (apenas `gcloud`):**
+
+```bash
+gcloud config set project spartan-concord-475421-g8
+
+gcloud run services delete cep-clima \
+  --region southamerica-east1 \
+  --project spartan-concord-475421-g8
+```
+
+Use `--quiet` no final se não quiser confirmação interativa.
+
+**Limpeza opcional (Artifact Registry):** o deploy com `--source` armazena imagens construídas na região. Para **listar** repositórios:
+
+```bash
+gcloud artifacts repositories list --location=southamerica-east1 --project=spartan-concord-475421-g8
+```
+
+Para **apagar um repositório** (remove todas as imagens dentro dele; irreversível), substitua `NOME_DO_REPO` pelo nome listado (comum: `cloud-run-source-deploy`):
+
+```bash
+gcloud artifacts repositories delete NOME_DO_REPO \
+  --location=southamerica-east1 \
+  --project=spartan-concord-475421-g8
+```
+
+Desabilitar APIs (`gcloud services disable ...`) costuma ser desnecessário só para “apagar o app”; o serviço Cloud Run é o que expõe a URL.
 
 ---
 
