@@ -41,3 +41,17 @@ func TestClient_Resolve_NotFound(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestClient_Resolve_NotFoundStringTrue(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"erro":"true"}`))
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	_, err := c.Resolve(context.Background(), "00000000")
+	if err != ErrZipcodeNotFound {
+		t.Fatalf("got %v", err)
+	}
+}

@@ -33,7 +33,7 @@ func (c *Client) httpClient() *http.Client {
 }
 
 type viaCEPResponse struct {
-	Erro       bool   `json:"erro"`
+	Erro       any    `json:"erro"`
 	Localidade string `json:"localidade"`
 	UF         string `json:"uf"`
 }
@@ -63,11 +63,23 @@ func (c *Client) Resolve(ctx context.Context, cep8 string) (Location, error) {
 	if err := json.Unmarshal(body, &v); err != nil {
 		return Location{}, err
 	}
-	if v.Erro {
+	if isViaCEPNotFound(v.Erro) {
 		return Location{}, ErrZipcodeNotFound
 	}
 	if strings.TrimSpace(v.Localidade) == "" {
 		return Location{}, ErrZipcodeNotFound
 	}
 	return Location{City: strings.TrimSpace(v.Localidade), UF: strings.TrimSpace(v.UF)}, nil
+}
+
+// ViaCEP já retornou "erro" como boolean e como string "true".
+func isViaCEPNotFound(errField any) bool {
+	switch v := errField.(type) {
+	case bool:
+		return v
+	case string:
+		return strings.EqualFold(strings.TrimSpace(v), "true")
+	default:
+		return false
+	}
 }
